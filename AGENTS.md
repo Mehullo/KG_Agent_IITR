@@ -36,3 +36,16 @@ Applies to:
 **Delegation Rules for Mode 2:**
 1. Write the complete, production-ready code immediately.
 2. Give a 3-bullet "what you need to know if asked in an interview" summary, then move on.
+
+## Workspace Map
+- `graphrag/` — Main 21-day GraphRAG reproduction scripts (`01_chunker.py` through `08_limitation_labs.py`).
+- `Practice/LeetCode/` — Individual LeetCode/Codeforces solutions (`<id>_<slug>.py`).
+- `Practice/Practice/` — Daily Python/OOP/Graph concept drills.
+- `ResearchPapers/` — Reference papers and roadmap material.
+
+## End-of-Day Automation (Auto-Comment, Commit & Push)
+When the user triggers `/eod` or says they are done for the day:
+1. Review every `.py` file modified today (`git status` / `git diff`).
+2. Add clean, concise docstrings and inline comments explaining *why* key logic works (especially time/space complexity and GraphRAG design choices). **Never alter working logic** while commenting.
+3. Update `PROGRESS.md` with today's completed items, carried-over tasks, and tomorrow's first step.
+4. Stage all changes (`git add -A`), write a clear commit message summarizing today's milestone (e.g., `Day 3: Add Entity/Edge dataclasses + 5 LeetCode hashing solutions`), and run `git push origin main`.

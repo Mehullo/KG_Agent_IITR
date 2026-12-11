@@ -1,12 +1,15 @@
 ---
-description: Low-friction, high-dopamine 15-minute coding drill for music/low-energy sessions
+description: Music/low-energy session — assigns 1 real LeetCode or Codeforces problem aligned to GraphRAG & CDC OAs
 ---
-1. Read `PROGRESS.md` to see my current phase and which concepts I watched videos on but haven't practiced yet.
-2. Give me ONE bite-sized, confidence-building coding challenge (15–20 minutes max) with zero long theory:
-   - Either 1 Easy/Medium LeetCode problem matching my current GraphRAG pattern (Hash Maps, Sliding Window, Heaps, or Graphs) to solve in `Python Files/LeetCode/`, OR
-   - 1 tiny practical GraphRAG mini-drill (e.g., merging duplicate entity dicts or writing a clean `Entity` dataclass) in `Python Files/Practice/`.
-3. Create the file with ONLY:
-   - A 3-line problem docstring.
-   - An empty function signature with type hints.
-   - 3 `assert` test cases at the bottom so I can hit Run and get instant green-check dopamine.
-4. Keep replies short and encouraging. Do NOT solve the function for me—just let me put on music, code, and call you if an `assert` fails.
+1. Read `PROGRESS.md` and check `Practice/LeetCode/` to see which problems I have already solved so you never repeat one.
+2. Pick ONE real, well-known problem from **LeetCode** (preferred for CDC OAs) or **Codeforces** (800–1200 rating for quick confidence wins) that directly matches my current phase pattern:
+   - Phase 1: Arrays, Hash Maps, Sets, Strings, Basic Graphs (BFS/DFS)
+   - Phase 2–3: Sliding Window, Prefix/Chunking logic, Trees/Graphs
+   - Phase 4: Heaps / Priority Queues, Sorting
+3. Give me:
+   - Problem Number, Title, Platform, Difficulty, and direct URL.
+   - One sentence on how this pattern connects to GraphRAG or Adobe/Amex OAs.
+4. Create an empty file in `Practice/LeetCode/` named `<number>_<slug>.py` containing ONLY a 3-line header comment (problem link, pattern, target time/space complexity) so I can put on music, code it myself, and submit it on the platform.
+5. "Run python \"Practice Files/LeetCode/new_cp.py\" <lc|cf> <id> \"<Title>\" \"<Pattern>\" in the terminal to generate and open the file automatically."
+6. Do NOT write the solution or give hints unless I ask.
+
