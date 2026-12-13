@@ -32,6 +32,7 @@ Applies to:
 - PDF/CSV dataset loaders and corpus cleaning scripts
 - Claimify clustering, ROUGE-L, or Wilcoxon stats (if requested later)
 - Matplotlib charting boilerplate and Git/venv config
+- shift pure boilerplate to AI-generated + have the student audit/explain: JSON save/load wrappers, CLI scripts, dataclass boilerplate, plotting, prompt formatting, and dataset loaders. The student still reads every line and catch bugs, without burning hours typing plumbing.
 
 **Delegation Rules for Mode 2:**
 1. Write the complete, production-ready code immediately.
@@ -42,6 +43,7 @@ Applies to:
 - `Practice/LeetCode/` — Individual LeetCode/Codeforces solutions (`<id>_<slug>.py`).
 - `Practice/Practice/` — Daily Python/OOP/Graph concept drills.
 - `ResearchPapers/` — Reference papers and roadmap material.
+- `ResearchPapers\Gemini Guides\GraphRAG From Scratch — 21-Day AI_ML & IIT KGP CDC Engineering Roadmap.pdf` contains the entire roadmap that i have planned for myself.
 
 ## End-of-Day Automation (Auto-Comment, Commit & Push)
 When the user triggers `/eod` or says they are done for the day:

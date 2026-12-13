@@ -1,0 +1,63 @@
+{
+  "entities": [
+    {
+      "name": "MICROSOFT",
+      "entity_type": "ORGANIZATION",
+      "descriptions": [
+        "Tech company",
+        "Created GraphRAG"
+      ]
+    },
+    {
+      "name": "GRAPHRAG",
+      "entity_type": "SYSTEM",
+      "descriptions": [
+        "Graph-based RAG framework"
+      ]
+    },
+    {
+      "name": "LEIDEN",
+      "entity_type": "ALGORITHM",
+      "descriptions": [
+        "Hierarchical community detection"
+      ]
+    },
+    {
+      "name": "VECTOR RAG",
+      "entity_type": "SYSTEM",
+      "descriptions": [
+        "Chunk similarity baseline"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "MICROSOFT",
+      "target": "GRAPHRAG",
+      "relationship": "DEVELOPED",
+      "weight": 2,
+      "descriptions": [
+        "Published 2024 paper",
+        "Open-sourced repo"
+      ]
+    },
+    {
+      "source": "GRAPHRAG",
+      "target": "LEIDEN",
+      "relationship": "USES",
+      "weight": 1,
+      "descriptions": [
+        "Clusters entities"
+      ]
+    },
+    {
+      "source": "GRAPHRAG",
+      "target": "VECTOR RAG",
+      "relationship": "OUTPERFORMS",
+      "weight": 1,
+      "descriptions": [
+        "Better on global queries"
+      ]
+    }
+  ]
+}
