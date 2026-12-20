@@ -1,54 +1,59 @@
-# Plan for Tomorrow — Day 4/5 Wrap-Up (5-Hour Budget)
+# Execution Plan — Phase 1 Wrap-Up & Phase 2 Launch
 
-**Goal:** Finish Phase 1 (Days 1–5) of the 21-Day Roadmap by completing your NetworkX learning in a tight **2-hour morning block**, using your **2-hour focused study block** to hand-code the Phase 1 Milestone (`Practice/Practice/mini_kg_practice.py`) + 1–2 LeetCode problems, and using your **1-hour jamming block** for Active Recall Checkpoint 1 and free-form graph experimentation—so you enter **Phase 2 (Day 6: Tokens, Chunking & Vector RAG)** on schedule.
+**Completed Already:** Striver Graph Series (G-1 to G-6), NeuralNine NetworkX Crash Course, DigitalSreeni #354 (Knowledge Graphs in NetworkX), Andrej Karpathy (*Intro to LLMs*), and `networkx 3.7` verified in your environment.
 
----
-
-## Grounded Pacing Check on Your Reading List
-
-Your full reading/video list adds up to **~190–205 minutes (~3.25 hrs)** at 1× speed. To protect your **2h focused coding** and **1h jamming** blocks inside a 5-hour day, trim the morning learning block to **120 minutes** by using `1.25×–1.5×` playback and treating docs as reference lookups:
-
-| Resource | Time Budget | How to Consume It |
-| :--- | :--- | :--- |
-| **1. NeuralNine — NetworkX Crash Course** (38m) | **25 min** (at 1.5×) | Focus on `nx.Graph()`, `nx.DiGraph()`, `add_edge(..., weight=...)`, `G.degree` / `in_degree` / `out_degree`, `nx.shortest_path`, `nx.connected_components`. **Skip `MultiGraph`.** |
-| **2. DigitalSreeni — 354 Knowledge Graphs in NetworkX** (46m) | **35 min** (at 1.25–1.5×) | Focus on node/edge attribute dicts, directed paths, `greedy_modularity_communities` (preview of Day 13 Leiden!), `all_simple_paths`, and `.graphml` save/load. |
-| **3. Advancing Analytics — Graph Analysis in NetworkX** (15m) | **15 min** | Focus on `nx.from_pandas_edgelist`, `nx.set_node_attributes`, and list comprehensions over `G.nodes(data=True)` and `G.neighbors()`. |
-| **4. NetworkX 3.7 Official Tutorial** | **30 min** (skim) | Read only: Creating a graph, Nodes/Edges, `G.adj` / `G.degree`, Attributes, `DiGraph`, File I/O. **Skip** Multigraphs, stochastic generators, backends. |
-| **5. Buffer / Setup (`pip install networkx`)** | **15 min** | Verify `import networkx as nx` works in your venv; jot down any syntax questions. |
-| **Skip (unless extra time in Jamming)** | *0 min* | **Hackers Realm** (redundant if DigitalSreeni clicked) & **nx-guides DAG/Topo Sort** (move to Jamming if curious). |
+**Goal:** Knock out the **Phase 1 Milestone** (`Practice/Practice/mini_kg_practice.py` + Active Recall Checkpoint 1) in ~45–60 minutes, then immediately start **Phase 2** (`graphrag/01_chunker.py`). Keep this file open and ping me step-by-step as you code.
 
 ---
 
-## 5-Hour Schedule (300 Minutes Total)
+## Sprint 1: Phase 1 Milestone — `Practice/Practice/mini_kg_practice.py` (~45–60 min)
+*Mode 1 (Hand-Code): Write every line yourself. Ping me after each step for review & the next skeleton.*
 
-### Block 1: Morning Learning (2 Hours · 0:00 – 2:00)
-- **0:00 – 1:45:** Run through Resources 1–4 above (strictly stop videos at 1:45).
-- **1:45 – 2:00:** `pip install networkx` in your project venv + 10-min break.
+### Step 1 (15 min): Hardcoded Triples + Raw Adjacency Dict & `nx.DiGraph()`
+- Define 5 hardcoded triples `(source, relation, target)` — include **at least one duplicate `(source, target)`** to test weight merging.
+- Populate **both** in one loop:
+  1. A raw Python nested dict: `adj: dict[str, dict[str, int]] = defaultdict(dict)` (if `dst` is already in `adj[src]`, increment weight; else set `1`).
+  2. A NetworkX directed graph: `G = nx.DiGraph()` (check `G.has_edge(src, dst)` to increment `G[src][dst]["weight"]`, else `G.add_edge(src, dst, relation=rel, weight=1)`).
+- *Interview check to answer:* Why is `adj[src][dst]` ($O(1)$ lookup) better than a list of `(dst, weight)` tuples ($O(\text{deg})$ scan) when merging duplicate edges across thousands of chunks?
 
-### Block 2: Focused Study — Hand-Code Without LLM Assistance (2 Hours · 2:00 – 4:00)
-*Per the Roadmap (`Phase 1 Milestone`), this is **Mode 1 (Hand-Code)**. Build `mini_kg_practice.py` yourself using `/coach` only if stuck.*
+### Step 2 (10 min): Top-3 Highest-Degree Nodes
+- Compute and print the **top-3 highest-degree nodes** using `G.degree()` sorted in descending order.
+- *GraphRAG connection:* In Sec. 3.1.5, GraphRAG prioritizes edges by `degree(source) + degree(target)` before packing into an 8K-token prompt.
 
-1. **2:00 – 3:10 (70 min) — Hand-Code `Practice/Practice/mini_kg_practice.py`:**
-   - Start from 5 hardcoded text sentences (or triples `(source, relation, target)`).
-   - Store them in **both**:
-     1. A **raw Python adjacency dictionary** (`dict[str, list[tuple[str, str]]]` or `dict[str, dict[str, int]]`).
-     2. A **NetworkX `DiGraph`** (`nx.DiGraph()`).
-   - **Merge duplicate edges** by incrementing an integer `weight` attribute.
-   - **Compute the top-3 highest-degree nodes** (using `G.degree()`).
-   - **Hand-write BFS** (using `collections.deque` + a `visited` set) on your raw adjacency dict to find the shortest path between two entities, and cross-check it against `nx.shortest_path(...)`.
-2. **3:10 – 3:50 (40 min) — LeetCode Arrays & Hashing Wrap-Up (1–2 problems):**
-   - **LC 238 — Product of Array Except Self** (20 min cap)
-   - **LC 128 — Longest Consecutive Sequence** (20 min cap)
-   - *(Optional 2-min fix)*: Clean up `list` vs `list_` in `Practice/LeetCode/0049_group_anagrams.py`.
-3. **3:50 – 4:00 (10 min) — Break.**
+### Step 3 (20 min): Hand-Written BFS Shortest Path + NetworkX Cross-Check
+- Hand-write `bfs_shortest_path(adj, start, goal)` using `collections.deque` (storing `(node, path)` or a `parent` dict) + a `visited` set.
+- Return the shortest path list `[start, ..., goal]` (or `None` if unreachable).
+- Cross-check your BFS result against `nx.shortest_path(G, source=start, target=goal)`.
 
-### Block 3: Excess / Jamming Hour (1 Hour · 4:00 – 5:00)
-1. **4:00 – 4:15 (15 min) — Active Recall Checkpoint 1 (Notes Closed, Answer Out Loud):**
-   - Why is membership lookup in a Python `dict` or `set` $O(1)$ average time, whereas in a `list` it is $O(n)$?
-   - In GraphRAG (Sec. 3.1.5, p. 6), why do we sort edges by `degree(source) + degree(target)`? How do you compute that in 1 line of NetworkX?
-   - What is the time and space complexity of BFS on a graph with $V$ vertices and $E$ edges?
-2. **4:15 – 4:50 (35 min) — Jamming Ideas (Pick 1–2):**
-   - Load your `entities.json` from Day 3 into a NetworkX `DiGraph` and export it to `.graphml` (DigitalSreeni pattern).
-   - Run `nx.community.greedy_modularity_communities` on your mini graph to preview how Day 13 community detection groups nodes.
-   - Or skim the `nx-guides` **DAG & Topological Sort** notebook / solve 1 Graph BFS/DFS warm-up (**LC 200 — Number of Islands**).
-3. **4:50 – 5:00 (10 min) — Run `/eod`** to comment `mini_kg_practice.py`, update `PROGRESS.md`, and push to GitHub.
+### Step 4 (5 min): Active Recall Checkpoint 1 (Notes Closed)
+Answer these 3 out loud (or type them to me):
+1. Why is membership lookup in a Python `dict` or `set` $O(1)$ average time, whereas checking a `list` is $O(n)$?
+2. In GraphRAG (Sec. 3.1.5, p. 6), why do we sort edges by combined `degree(source) + degree(target)`? How do you compute that in 1 line of NetworkX?
+3. What is the time and space complexity of BFS on a graph with $V$ vertices and $E$ edges?
+
+---
+
+## Sprint 2: Launch Phase 2 — `graphrag/01_chunker.py` (Rest of Session)
+*Mode 1 (Hand-Code): Token-Aware Sliding-Window Chunker (600 tokens, 100-token overlap).*
+
+### Step 1 (10 min): Setup & `tiktoken` Quick Check
+- Install `tiktoken` if not already installed (`pip install tiktoken`), and verify `tiktoken.get_encoding("cl100k_base")` works in Python.
+- Skim the **OpenAI `tiktoken` README** (encode/decode round-trip).
+
+### Step 2 (35–45 min): Hand-Code `graphrag/01_chunker.py`
+- Write a function `chunk_text(text: str, chunk_size: int = 600, overlap: int = 100, encoding_name: str = "cl100k_base") -> list[str]`:
+  1. Encode `text` into token IDs once (`tokens = enc.encode(text)`).
+  2. Slide a window over `tokens` with step `stride = chunk_size - overlap` (`500` tokens).
+  3. Decode each token slice back to text (`enc.decode(tokens[i : i + chunk_size])`).
+  4. Handle edge cases: empty string, `text` shorter than `chunk_size`, and `overlap >= chunk_size` validation.
+- Test on a sample multi-paragraph string with small numbers first (e.g., `chunk_size=20, overlap=5`) and verify adjacent chunks share the exact 5-token overlap!
+
+### Step 3 (Optional · 20 min): Daily CDC OA Habit (1 LeetCode Problem)
+- Pick **one** from your carried-over list:
+  - **LC 238 — Product of Array Except Self** (prefix/suffix, $O(n)$ time, $O(1)$ extra space), **or**
+  - **LC 128 — Longest Consecutive Sequence** (hash set $O(n)$ sequence start detection).
+
+---
+
+## End of Session
+- Run `/eod` when done so we comment today's `.py` files, update `PROGRESS.md`, and push to GitHub.
