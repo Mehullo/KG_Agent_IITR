@@ -3,13 +3,24 @@ Phase 2 — Token-Aware Sliding-Window Chunker (Mode 1: Hand-Code)
 Paper Spec (Edge et al., 2025): 600-token chunks with 100-token overlap.
 """
 
+import os
+from pathlib import Path
+
 import tiktoken
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
+CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "600"))
+CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "100"))
+ENCODING_NAME = os.getenv("ENCODING_NAME", "cl100k_base")
+
 
 def chunk_text(
     text: str,
-    chunk_size: int = 600,
-    overlap: int = 100,
-    encoding_name: str = "cl100k_base",
+    chunk_size: int = CHUNK_SIZE,
+    overlap: int = CHUNK_OVERLAP,
+    encoding_name: str = ENCODING_NAME,
 ) -> list[str]:
     """Split text into overlapping token windows matching the GraphRAG paper spec.
 
