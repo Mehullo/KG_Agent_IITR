@@ -1,16 +1,16 @@
 """
-Phase 2 — Entity & Relationship Extractor (LangChain + Local Ollama: qwen3.5:4b)
+Phase 2 — Entity & Relationship Extractor (LangChain + Local Ollama)
 Uses `langchain_ollama.ChatOllama` with `.with_structured_output(..., method="json_schema")`
-so local extraction is concise, type-safe, and easy to swap back to Gemini later.
+and `.with_retry(...)` for clean, single-chunk extraction.
+For the dual-chunk gleaning loop, see `03b_gleaner.py`.
 """
 
 from __future__ import annotations
 
+import json
 import os
-import random
 import time
 from pathlib import Path
-from typing import Callable, TypeVar
 
 from dotenv import load_dotenv
 from langchain_ollama import ChatOllama
@@ -22,6 +22,7 @@ OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip(
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:4b")
 OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "10240"))
 MAX_CONTEXT_TOKENS = int(os.getenv("MAX_CONTEXT_TOKENS", "8000"))
+OUTPUT_DIR = Path(__file__).resolve().parent.parent / "output"
 
 # --- Gemini config (commented out while running locally on Ollama) ---
 # from google import genai
@@ -60,8 +61,6 @@ identify all entities of those types from the text and all relationships among t
 
 DEFAULT_ENTITY_TYPES = ["ORGANIZATION", "PERSON", "TECHNOLOGY", "CONCEPT", "LOCATION", "EVENT"]
 
-T = TypeVar("T")
-
 
 # ---------------------------------------------------------------------------
 # PART A: Pydantic Schemas
@@ -88,45 +87,19 @@ ChunkExtraction.model_rebuild()
 
 
 # ---------------------------------------------------------------------------
-# PART B: Retry with Exponential Backoff + Jitter
-# ---------------------------------------------------------------------------
-def call_with_retry(
-    fn: Callable[[], T],
-    max_retries: int = 3,
-    #add some exponential backoff with randomness (jitter) to avoid hammering the API in case of transient failures
-    base_delay: float = 1.0,
-) -> T:
-    """
-    Retry transient failures (connection hiccups, timeouts, 429/5xx, occasional
-    schema validation glitches) using exponential backoff + random jitter.
-    """
-    last_error: Exception | None = None
-    for attempt in range(max_retries + 1):
-        try:
-            return fn()
-        except Exception as exc:
-            last_error = exc
-            if attempt == max_retries:
-                break
-            delay = base_delay * (2 ** attempt) + random.uniform(0.0, 0.5)
-            time.sleep(delay)
-    assert last_error is not None
-    raise last_error
-
-
-# ---------------------------------------------------------------------------
-# PART C: LangChain + Local Ollama Structured Extractor
+# PART B: LangChain + Local Ollama Structured Extractor (with Built-in Retry)
 # ---------------------------------------------------------------------------
 def build_extractor_llm(
     model: str = OLLAMA_MODEL,
     base_url: str = OLLAMA_BASE_URL,
     num_ctx: int = OLLAMA_NUM_CTX,
+    max_attempts: int = 3,
 ):
     """
-    Create a ChatOllama instance bound to ChunkExtraction JSON schema output.
-    Ensures num_ctx is strictly larger than MAX_CONTEXT_TOKENS from .env.
+    Create a ChatOllama instance bound to ChunkExtraction JSON schema output
+    with LangChain's built-in exponential-backoff + jitter retry wrapper.
     """
-    effective_ctx = max(num_ctx, MAX_CONTEXT_TOKENS + 2048)
+    effective_ctx = max(num_ctx, MAX_CONTEXT_TOKENS)
     llm = ChatOllama(
         model=model,
         base_url=base_url,
@@ -137,7 +110,10 @@ def build_extractor_llm(
         repeat_penalty=1.0,  # Neutral penalty for cleaner, faster structured JSON.
         reasoning=False,  # Skip thinking tokens for faster, deterministic JSON extraction.
     )
-    return llm.with_structured_output(ChunkExtraction, method="json_schema")
+    return llm.with_structured_output(ChunkExtraction, method="json_schema").with_retry(
+        stop_after_attempt=max_attempts,
+        wait_exponential_jitter=True,
+    )
 
 
 def extract_from_chunk(
@@ -145,11 +121,30 @@ def extract_from_chunk(
     entity_types: list[str] | None = None,
     extractor_llm=None,
 ) -> ChunkExtraction:
-    """Extract entities and relationships from a text chunk as a ChunkExtraction."""
+    """Extract entities and relationships from a single text chunk as a ChunkExtraction."""
     types_str = ", ".join(entity_types or DEFAULT_ENTITY_TYPES)
     prompt = EXTRACTION_PROMPT.format(entity_types=types_str, input_text=text)
     structured_llm = extractor_llm or build_extractor_llm()
-    return call_with_retry(lambda: structured_llm.invoke(prompt))
+    return structured_llm.invoke(prompt)
+
+
+def save_extraction(
+    extraction: ChunkExtraction,
+    filepath: Path,
+    source_text: str = "",
+    chunks: list[str] | None = None,
+) -> Path:
+    """Persist extraction results (plus source text & chunks) as JSON in `output/`."""
+    filepath.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "model": OLLAMA_MODEL,
+        "source_text": source_text,
+        "num_chunks": len(chunks) if chunks is not None else 0,
+        "chunks": chunks or [],
+        "extraction": extraction.model_dump(),
+    }
+    filepath.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return filepath
 
 
 # ---------------------------------------------------------------------------
@@ -163,63 +158,91 @@ def extract_from_chunk(
 # ) -> ChunkExtraction:
 #     types_str = ", ".join(entity_types or DEFAULT_ENTITY_TYPES)
 #     prompt = EXTRACTION_PROMPT.format(entity_types=types_str, input_text=text)
-#
-#     def _request() -> ChunkExtraction:
-#         response = client.models.generate_content(
-#             model=model,
-#             contents=prompt,
-#             config=types.GenerateContentConfig(
-#                 response_mime_type="application/json",
-#                 response_schema=ChunkExtraction,
-#                 temperature=0.0,
-#             ),
-#         )
-#         return ChunkExtraction.model_validate_json(response.text)
-#
-#     return call_with_retry(_request)
+#     response = client.models.generate_content(
+#         model=model,
+#         contents=prompt,
+#         config=types.GenerateContentConfig(
+#             response_mime_type="application/json",
+#             response_schema=ChunkExtraction,
+#             temperature=0.0,
+#         ),
+#     )
+#     return ChunkExtraction.model_validate_json(response.text)
 
 
 if __name__ == "__main__":
-    sample_chunks = [
-        (
-            "Microsoft Research developed GraphRAG, led by Darren Edge, to improve "
-            "sensemaking over large private text corpora. Unlike standard Vector RAG, "
-            "GraphRAG extracts entities and relationships from overlapping text chunks "
-            "and organizes them into a weighted knowledge graph."
-        ),
-        (
-            "To summarize global themes across the entire corpus, GraphRAG applies the "
-            "Leiden Algorithm to partition the knowledge graph into hierarchical communities. "
-            "Each community receives a bottom-up summary report generated by an LLM, which "
-            "Darren Edge and his team found outperforms Vector RAG on global questions."
-        ),
-        (
-            "For retrieval baselines, engineers often pair dense embeddings with FAISS "
-            "for fast approximate nearest neighbor search, or use NumPy cosine similarity "
-            "on smaller datasets. In contrast, GraphRAG executes parallel map-reduce queries "
-            "over community reports to synthesize answers grounded in multiple documents."
-        ),
-    ]
+    import importlib.util
+    import sys
 
-    effective_ctx = max(OLLAMA_NUM_CTX, MAX_CONTEXT_TOKENS + 2048)
+    chunker_path = Path(__file__).resolve().parent / "01_chunker.py"
+    spec = importlib.util.spec_from_file_location("chunker_01", chunker_path)
+    chunker = importlib.util.module_from_spec(spec)
+    sys.modules["chunker_01"] = chunker
+    spec.loader.exec_module(chunker)
+
+    sample_doc = (
+        "Microsoft Research developed GraphRAG, led by Darren Edge, to improve "
+        "sensemaking over large private text corpora. Unlike standard Vector RAG, "
+        "GraphRAG extracts entities and relationships from overlapping text chunks "
+        "and organizes them into a weighted knowledge graph.\n\n"
+        "To summarize global themes across the entire corpus, GraphRAG applies the "
+        "Leiden Algorithm to partition the knowledge graph into hierarchical communities. "
+        "Each community receives a bottom-up summary report generated by an LLM, which "
+        "Darren Edge and his team found outperforms Vector RAG on global questions.\n\n"
+        "For retrieval baselines, engineers often pair dense embeddings with FAISS "
+        "for fast approximate nearest neighbor search, or use NumPy cosine similarity "
+        "on smaller datasets. In contrast, GraphRAG executes parallel map-reduce queries "
+        "over community reports to synthesize answers grounded in multiple documents."
+    )
+
+    chunks = chunker.chunk_text(sample_doc)
+    effective_ctx = max(OLLAMA_NUM_CTX, MAX_CONTEXT_TOKENS)
     print(
         f"Using LangChain ChatOllama: {OLLAMA_MODEL} | num_ctx={effective_ctx} "
-        f"(MAX_CONTEXT_TOKENS={MAX_CONTEXT_TOKENS}) | num_gpu=-1 | keep_alive=30m"
+        f"| chunks={len(chunks)} | num_gpu=-1 | keep_alive=30m"
     )
     extractor = build_extractor_llm()
 
+    merged_entities: list[ExtractedEntity] = []
+    merged_rels: list[ExtractedRelationship] = []
+    seen_entities: set[str] = set()
+    seen_rels: set[tuple[str, str]] = set()
+
     total_start = time.perf_counter()
-    for i, chunk in enumerate(sample_chunks, start=1):
+    for i, chunk in enumerate(chunks, start=1):
         t0 = time.perf_counter()
         result = extract_from_chunk(chunk, extractor_llm=extractor)
-        elapsed = time.perf_counter() - t0
+        new_e = 0
+        for ent in result.entities:
+            key = ent.name.strip().upper()
+            if key not in seen_entities:
+                merged_entities.append(ent)
+                seen_entities.add(key)
+                new_e += 1
+        new_r = 0
+        for rel in result.relationships:
+            pair = (rel.source.strip().upper(), rel.target.strip().upper())
+            if pair not in seen_rels:
+                merged_rels.append(rel)
+                seen_rels.add(pair)
+                new_r += 1
         print(
-            f"\n--- Chunk {i}/{len(sample_chunks)} | {elapsed:.2f}s | "
-            f"{len(result.entities)} entities, {len(result.relationships)} relationships ---"
+            f"[Extract {i}/{len(chunks)}] {time.perf_counter() - t0:.2f}s | "
+            f"+{new_e} entities, +{new_r} rels"
         )
-        print(result.model_dump_json(indent=2))
 
-    print(f"\nTotal time for {len(sample_chunks)} chunks: {time.perf_counter() - total_start:.2f}s")
+    final_extraction = ChunkExtraction(entities=merged_entities, relationships=merged_rels)
+    out_path = save_extraction(
+        final_extraction,
+        OUTPUT_DIR / "extractions.json",
+        source_text=sample_doc,
+        chunks=chunks,
+    )
+    print(
+        f"\nSaved {len(final_extraction.entities)} entities and "
+        f"{len(final_extraction.relationships)} relationships to {out_path} "
+        f"in {time.perf_counter() - total_start:.2f}s"
+    )
 
     # --- Gemini runner (commented out) ---
     # client = genai.Client(
@@ -227,5 +250,5 @@ if __name__ == "__main__":
     #     project=GEMINI_PROJECT,
     #     location=GEMINI_LOCATION,
     # )
-    # result = extract_from_chunk_gemini(client, sample_text)
+    # result = extract_from_chunk_gemini(client, sample_chunk)
     # print(result.model_dump_json(indent=2))

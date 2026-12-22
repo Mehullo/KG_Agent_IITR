@@ -1,9 +1,9 @@
 # Internship Progress Tracker
 
-- **Current Phase:** Phase 2 (Vector RAG Baseline, Local GPU Embeddings, LLM Structured Extraction & KG Builder)
-- **Current Day:** Day 8 of 21 (`02_vector_rag.py`, `local_embedder.py`, and `03_extractor.py` working on RTX 4050 GPU; `04_graph_builder.py` scaffolded)
-- **Workspace Paths:** Core project in `graphrag/`, LeetCode in `Practice/LeetCode/` (gitignored), drills in `Practice/GraphRAG/`
-- **Pace Status:** Ahead on pipeline infrastructure (GPU FastEmbed + GPU Ollama `qwen3.5:4b` + `.env` universal config all live). Next 5-hour session focuses on turning **2.5/5 confidence** into solid mastery by hand-coding `04_graph_builder.py` and briefly redoing `03_extractor.py` Parts A–C by hand.
+- **Current Phase:** Phase 2 Complete -> Starting Phase 3 (KG Builder, Community Detection & Summarizer)
+- **Current Day:** Day 9 of 21 (`01_chunker.py`, `02_vector_rag.py`, `03_extractor.py`, `03b_gleaner.py`, and `output/` persistence all verified end-to-end on RTX 4050 `qwen3.5-4b-text`)
+- **Workspace Paths:** Core project in `graphrag/`, artifacts in `output/`, LeetCode in `Practice/LeetCode/` (gitignored), notes in `PotentialImprovements.md` (gitignored)
+- **Pace Status:** Strong engineering depth — audited `02_vector_rag.py` and `03_extractor.py` line-by-line, separated dual-chunk gleaning into `03b_gleaner.py`, and caught real cross-chunk `"GRAPHRAG"` vs. `"GRAPH RAG"` entity drift. Ready to hand-code `04_graph_builder.py` next!
 
 ## Completed Learning vs. Practice
 - [x] Days 1–2 Videos: CS50P Lectures 0–4
@@ -15,8 +15,23 @@
 - [x] Phase 2 Reading/Videos: Andrej Karpathy — *Intro to Large Language Models*, `tiktoken` docs, Structured Outputs, Pydantic (`Practice/GraphRAG/pydantic.ipynb`), and Prompt Engineering docs/videos
 - [x] Phase 2 Core (`01_chunker.py`): Token-aware sliding-window chunker (600-token chunks, 100-token overlap)
 - [x] Phase 2 Core (`02_vector_rag.py` + `local_embedder.py`): NumPy `O(N)` `argpartition` cosine similarity matching FAISS `IndexFlatIP`, universal `.env`-driven `DEFAULT_TOP_K`, 8K greedy context packing, and RTX 4050 GPU FastEmbed (`onnxruntime-gpu 1.32.0` + CUDA 13 + cuDNN 9)
-- [x] Phase 2 Core (`03_extractor.py`): Local Ollama (`qwen3.5:4b`, 100% GPU, `num_ctx=10240`) + LangChain `ChatOllama.with_structured_output` + exponential backoff retry logic verified across 3 overlapping chunks *(revisit briefly by hand next session to lock in confidence)*
+- [x] Phase 2 Core (`03_extractor.py` + `03b_gleaner.py`): Local Ollama (`qwen3.5-4b-text`, 2.6 GB, 100% GPU) + LangChain `.with_retry()` + dual-chunk gleaning (600/100 extract -> 2400/200 glean) persisting to `output/extractions.json` & `output/extractions_gleaned.json`
 - [ ] Phase 3 Core (`04_graph_builder.py`): Hand-code entity deduplication, edge aggregation, and $k$-hop BFS *(scaffolded with Leiden/Louvain wrapper)*
+
+## Day 9 Log (2026-12-22)
+- **Completed:**
+  - Deep-audited `graphrag/02_vector_rag.py`: added `reserved_input_tokens` + `output_buffer_tokens=512` to `pack_chunks_to_context(...)` and clarified dot-product shapes, Introselect (`argpartition`), contiguous arrays, and `query_vec` pooling.
+  - Refactored `graphrag/03_extractor.py`: replaced manual 22-line `call_with_retry` with LangChain's built-in `.with_retry(stop_after_attempt=3, wait_exponential_jitter=True)`, removed redundant `+2048` context buffer, switched `.env` to trimmed text-only `qwen3.5-4b-text` (`2.6 GB`), and added JSON persistence to `output/extractions.json`.
+  - Added dual-chunking (`chunk_document_dual`: `600/100` for extraction + `2400/200` for gleaning) in `graphrag/01_chunker.py` and extracted the gleaning loop into `graphrag/03b_gleaner.py`.
+  - Ran full end-to-end GPU pipeline (`03_extractor.py` -> `03b_gleaner.py`): Pass 1 extracted **15 entities, 13 rels** (`44.49s`); Pass 2 added **+1 entity (`COMMUNITIES`, fixing a dangling node!) and +10 rels** (`28.59s`, including **+3 genuinely new** `DENSE EMBEDDINGS` edges and **7 duplicates** from `"GRAPH RAG"` vs. `"GRAPHRAG"` spacing drift + `strength: 1` default).
+  - Created `EntityResolution_Analysis.md` analyzing over-merging (`"paperback"` vs `"paper back"`) vs. under-merging and a 5-tier resolution strategy grounded in Edge et al. (2025) Sec. 3.1.3.
+  - Removed `PotentialImprovements.md` from git tracking and added it to `.gitignore` (kept locally).
+- **Carried Over:**
+  - Hand-code `Part A` (`build_knowledge_graph`) and `Part B` (`bfs_subgraph`) in `graphrag/04_graph_builder.py`.
+  - Add 1–10 strength rubric & canonical entity reuse instructions to `03b_gleaner.py` (`GLEAN_PROMPT`).
+  - Remaining 2–3 LeetCode Arrays & Hashing problems (`LC 238`, `LC 128`).
+- **Tomorrow's First Step (Day 10):**
+  - Implement `Part A` (`build_knowledge_graph`) and `Part B` (`bfs_subgraph`) in `graphrag/04_graph_builder.py`, and feed `output/extractions_gleaned.json` directly into it to inspect graph density and Leiden/Louvain communities.
 
 ## Day 8 Log (2026-12-21 — Midday Checkpoint)
 - **Completed:**

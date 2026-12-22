@@ -24,14 +24,18 @@ ENCODING_NAME = os.getenv("ENCODING_NAME", "cl100k_base")
 def compute_top_k(
     max_context_tokens: int = MAX_CONTEXT_TOKENS,
     chunk_size: int = CHUNK_SIZE,
+    input_buffer: int = 1024,
 ) -> int:
     """Derive the default top-k chunk count that can fit within the context budget."""
     if chunk_size <= 0:
         raise ValueError("chunk_size must be positive.")
-    return max(1, max_context_tokens // chunk_size)
+
+    #Remember: Chunks are number of tokens (of each document piece), account for input + output buffer.
+    
+    return max(1, (max_context_tokens - input_buffer) // chunk_size)
 
 
-DEFAULT_TOP_K = compute_top_k(MAX_CONTEXT_TOKENS, CHUNK_SIZE)
+DEFAULT_TOP_K = compute_top_k(MAX_CONTEXT_TOKENS, CHUNK_SIZE, input_buffer=1024)
 
 
 def cosine_similarity_top_k(
@@ -48,11 +52,12 @@ def cosine_similarity_top_k(
         return np.array([], dtype=np.int64), np.array([], dtype=doc_matrix.dtype)
 
     # O(N*D): row-wise L2 norms (axis=1) and vectorized dot product against query.
-    norm_dot = np.linalg.norm(doc_matrix, axis=1)
+    norm_doc = np.linalg.norm(doc_matrix, axis=1)
     norm_query = np.linalg.norm(query_vec, axis=0)
     dot_product = np.dot(doc_matrix, query_vec)
     # Guard against 0/0 -> NaN if any document or query vector is all zeros.
-    denom = np.maximum(norm_dot * norm_query, 1e-12)
+    denom = np.maximum(norm_doc * norm_query, 1e-12)
+    
     similarity = dot_product / denom
 
     # O(N) Introselect + O(k log k) sort on winners, avoiding O(N log N) full argsort.
@@ -82,9 +87,11 @@ def faiss_top_k(
     faiss.normalize_L2(docs_norm)
     faiss.normalize_L2(query_norm)
 
+    #docs added to index
     index = faiss.IndexFlatIP(docs_norm.shape[1])
     index.add(docs_norm)
 
+    #based on index search, returns the top k indices and scores
     scores, indices = index.search(query_norm, k)
     return indices[0], scores[0]
 
@@ -95,20 +102,23 @@ def pack_chunks_to_context(
     max_tokens: int = MAX_CONTEXT_TOKENS,
     encoding_name: str = ENCODING_NAME,
     separator: str = "\n\n---\n\n",
+    reserved_input_tokens: int = 512,
+    output_buffer_tokens: int = 512,
 ) -> tuple[str, list[int], int]:
     """
-    Greedily pack top-ranked chunks into a token budget (default 8K tokens).
+    Greedily pack top-ranked chunks into a token budget (default 8K tokens),
+    reserving space up front for prompt/query input tokens and an output buffer.
     Returns (packed_context, included_indices, total_tokens).
     """
-    if max_tokens <= 0:
-        return "", [], 0
+    total_tokens = max(0, reserved_input_tokens) + max(0, output_buffer_tokens)
+    if max_tokens <= 0 or total_tokens >= max_tokens:
+        return "", [], total_tokens
 
     encoding = tiktoken.get_encoding(encoding_name)
     sep_tokens = len(encoding.encode(separator))
 
     selected_texts: list[str] = []
     included_indices: list[int] = []
-    total_tokens = 0
 
     for raw_idx in ranked_indices:
         idx = int(raw_idx)

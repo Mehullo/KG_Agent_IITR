@@ -13,6 +13,8 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "600"))
 CHUNK_OVERLAP = int(os.getenv("CHUNK_OVERLAP", "100"))
+GLEAN_CHUNK_SIZE = int(os.getenv("GLEAN_CHUNK_SIZE", "2400"))
+GLEAN_CHUNK_OVERLAP = int(os.getenv("GLEAN_CHUNK_OVERLAP", "200"))
 ENCODING_NAME = os.getenv("ENCODING_NAME", "cl100k_base")
 
 
@@ -45,9 +47,33 @@ def chunk_text(
     return chunks
 
 
+def chunk_document_dual(
+    text: str,
+    chunk_size: int = CHUNK_SIZE,
+    overlap: int = CHUNK_OVERLAP,
+    glean_chunk_size: int = GLEAN_CHUNK_SIZE,
+    glean_overlap: int = GLEAN_CHUNK_OVERLAP,
+    encoding_name: str = ENCODING_NAME,
+) -> tuple[list[str], list[str]]:
+    """
+    Create both chunking passes in one call:
+      1. extraction_chunks: fine-grained windows (default 600 tokens, 100 overlap).
+      2. gleaning_chunks:   coarse windows (default 2400 tokens, 200 overlap) for
+                            faster gleaning across ~4 extraction chunks at once.
+    """
+    extraction_chunks = chunk_text(text, chunk_size, overlap, encoding_name)
+    gleaning_chunks = chunk_text(text, glean_chunk_size, glean_overlap, encoding_name)
+    return extraction_chunks, gleaning_chunks
+
+
 if __name__ == "__main__":
-    sample = "GraphRAG builds a knowledge graph from text chunks. " * 20
-    chunks = chunk_text(sample, 50, 10)
-    print(f"Number of chunks: {len(chunks)}, Number of tokens in all chunks: {sum(len(chunk) for chunk in chunks)}")
-    for i, chunk in enumerate(chunks):
-        print(f"Chunk {i + 1} (length {len(chunk)}): {chunk[:99]}...")
+    sample = "GraphRAG builds a knowledge graph from text chunks. " * 260
+    extraction_chunks, gleaning_chunks = chunk_document_dual(sample)
+    print(
+        f"Extraction chunks ({CHUNK_SIZE}/{CHUNK_OVERLAP}): {len(extraction_chunks)} | "
+        f"Gleaning chunks ({GLEAN_CHUNK_SIZE}/{GLEAN_CHUNK_OVERLAP}): {len(gleaning_chunks)}"
+    )
+    for i, chunk in enumerate(extraction_chunks[:3]):
+        print(f"  Extraction Chunk {i + 1} (chars {len(chunk)}): {chunk[:80]}...")
+    for i, chunk in enumerate(gleaning_chunks[:2]):
+        print(f"  Gleaning Chunk   {i + 1} (chars {len(chunk)}): {chunk[:80]}...")
