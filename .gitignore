@@ -3,6 +3,5 @@ desktop.ini
 __pycache__/
 *.pyc
 .venv/
-.env
 Practice/LeetCode
 PotentialImprovements.md
