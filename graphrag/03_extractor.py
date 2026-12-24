@@ -33,7 +33,7 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:4b")
 OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "10240"))
 MAX_CONTEXT_TOKENS = int(os.getenv("MAX_CONTEXT_TOKENS", "8000"))
 MAX_GLEANINGS = int(os.getenv("MAX_GLEANINGS", "1"))
-CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.5"))
+CONFIDENCE_THRESHOLD = float(os.getenv("CONFIDENCE_THRESHOLD", "0.4"))
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "output"
 
 # --- Gemini config (commented out while running locally on Ollama) ---
@@ -54,6 +54,7 @@ identify all entities of those types from the text and all relationships among t
    - name: Name of the entity, capitalized (UPPERCASE for consistent deduplication).
    - entity_type: One of the following types: [{entity_types}].
    - description: Comprehensive description of the entity's attributes and activities based on the text.
+   - confidence: Float score from 0.0 (uncertain/implied) to 1.0 (explicitly stated in the text).
 
 2. From the entities identified in step 1, identify all pairs of (source, target) that are *clearly related*.
    For each pair of related entities, extract:
@@ -81,9 +82,10 @@ GLEAN_CONTINUE_PROMPT = (
     "MANY entities and relationships were missed in your previous extraction. "
     "Review the same text above and return ONLY the *missed* entities and relationships. "
     "Do NOT repeat items you already extracted. Reuse exact canonical UPPERCASE names when "
-    "referencing existing entities. For every missed relationship, include a `strength` "
-    "integer (1-10) and a `confidence` float (0.0-1.0) reflecting how clearly the text "
-    "supports the relationship. Return strictly valid JSON matching the requested schema."
+    "referencing existing entities. For every missed entity, include a `confidence` float (0.0-1.0). "
+    "For every missed relationship, include a `strength` integer (1-10) and a `confidence` "
+    "float (0.0-1.0) reflecting how clearly the text supports the relationship. "
+    "Return strictly valid JSON matching the requested schema."
 )
 
 DEFAULT_ENTITY_TYPES = ["ORGANIZATION", "PERSON", "TECHNOLOGY", "CONCEPT", "LOCATION", "EVENT"]
@@ -96,6 +98,12 @@ class ExtractedEntity(BaseModel):
     name: str = Field(..., min_length=1, description="Canonical UPPERCASE entity name.")
     entity_type: str = Field(..., min_length=1, description="Entity category.")
     description: str = Field(..., min_length=1, description="Grounded description from the text.")
+    confidence: float = Field(
+        default=1.0,
+        ge=0.0,
+        le=1.0,
+        description="Confidence score from 0.0 (uncertain) to 1.0 (explicitly stated).",
+    )
 
 
 class ExtractedRelationship(BaseModel):
@@ -175,13 +183,32 @@ def _chat_with_retry(
     raise RuntimeError(f"Ollama chat failed after {max_attempts} attempts: {last_err}") from last_err
 
 
-def filter_relationships_by_confidence(
-    relationships: list[ExtractedRelationship],
+def filter_extraction_by_confidence(
+    extraction: ChunkExtraction,
     threshold: float = CONFIDENCE_THRESHOLD,
-) -> tuple[list[ExtractedRelationship], int]:
-    """Keep relationships with `confidence >= threshold`; return (kept, dropped_count)."""
-    kept = [r for r in relationships if r.confidence >= threshold]
-    return kept, len(relationships) - len(kept)
+) -> tuple[ChunkExtraction, int, int]:
+    """
+    Post-gleaning confidence filter:
+      - Drop any entity with `confidence < threshold`.
+      - Drop any relationship with `confidence < threshold` OR referencing a dropped entity.
+    Returns (filtered_extraction, dropped_entities_count, dropped_relationships_count).
+    """
+    dropped_entity_names = {
+        e.name.strip().upper()
+        for e in extraction.entities
+        if e.confidence < threshold
+    }
+    kept_entities = [e for e in extraction.entities if e.confidence >= threshold]
+    kept_rels = [
+        r
+        for r in extraction.relationships
+        if r.confidence >= threshold
+        and r.source.strip().upper() not in dropped_entity_names
+        and r.target.strip().upper() not in dropped_entity_names
+    ]
+    dropped_e = len(extraction.entities) - len(kept_entities)
+    dropped_r = len(extraction.relationships) - len(kept_rels)
+    return ChunkExtraction(entities=kept_entities, relationships=kept_rels), dropped_e, dropped_r
 
 
 def _merge_chunk_additions(
@@ -304,18 +331,14 @@ def extract_and_glean_chunk(
     messages.append({"role": "assistant", "content": raw_json})
     merged = ChunkExtraction.model_validate_json(raw_json)
 
-    kept_rels, dropped_p1 = filter_relationships_by_confidence(
-        merged.relationships, threshold=confidence_threshold
-    )
-    merged = ChunkExtraction(entities=merged.entities, relationships=kept_rels)
-
     stats = {
         "pass1_entities": len(merged.entities),
         "pass1_rels": len(merged.relationships),
-        "dropped_low_conf": dropped_p1,
         "glean_checks": [],
         "gleaned_entities": 0,
         "gleaned_rels": 0,
+        "dropped_low_conf_entities": 0,
+        "dropped_low_conf_rels": 0,
     }
 
     # Turns 2+: Same-chat YES/NO logit gate -> conditional gleaning continuation
@@ -347,17 +370,18 @@ def extract_and_glean_chunk(
         messages.append({"role": "assistant", "content": glean_json})
         missed = ChunkExtraction.model_validate_json(glean_json)
 
-        kept_missed_rels, dropped_g = filter_relationships_by_confidence(
-            missed.relationships, threshold=confidence_threshold
-        )
-        stats["dropped_low_conf"] += dropped_g
-        filtered_missed = ChunkExtraction(entities=missed.entities, relationships=kept_missed_rels)
-
-        merged, new_e, new_r = _merge_chunk_additions(merged, filtered_missed)
+        merged, new_e, new_r = _merge_chunk_additions(merged, missed)
         stats["gleaned_entities"] += new_e
         stats["gleaned_rels"] += new_r
         if new_e == 0 and new_r == 0:
             break
+
+    # Post-gleaning confidence filter: drop entities & relationships with confidence < threshold
+    merged, dropped_e, dropped_r = filter_extraction_by_confidence(
+        merged, threshold=confidence_threshold
+    )
+    stats["dropped_low_conf_entities"] = dropped_e
+    stats["dropped_low_conf_rels"] = dropped_r
 
     return merged, stats
 
@@ -381,23 +405,26 @@ def extract_from_chunk(
 
 
 def save_extraction(
-    extraction: ChunkExtraction,
+    chunk_extractions: list[ChunkExtraction],
     filepath: Path,
     source_text: str = "",
     chunks: list[str] | None = None,
     glean_stats: list[dict] | None = None,
 ) -> Path:
-    """Persist extraction results (plus source text, chunks, and glean stats) as JSON."""
+    """
+    Persist per-chunk extraction results (preserving cross-chunk duplicates so
+    04_graph_builder.py can aggregate descriptions and count edge occurrences).
+    """
     filepath.parent.mkdir(parents=True, exist_ok=True)
     payload = {
         "model": OLLAMA_MODEL,
         "max_gleanings": MAX_GLEANINGS,
         "confidence_threshold": CONFIDENCE_THRESHOLD,
         "source_text": source_text,
-        "num_chunks": len(chunks) if chunks is not None else 0,
+        "num_chunks": len(chunks) if chunks is not None else len(chunk_extractions),
         "chunks": chunks or [],
         "glean_stats": glean_stats or [],
-        "extraction": extraction.model_dump(),
+        "chunk_extractions": [ext.model_dump() for ext in chunk_extractions],
     }
     filepath.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     return filepath
@@ -437,21 +464,55 @@ if __name__ == "__main__":
     spec.loader.exec_module(chunker)
 
     sample_doc = (
-        "# GraphRAG Overview\n"
-        "Microsoft Research developed GraphRAG, led by Darren Edge, to improve "
-        "sensemaking over large private text corpora. He designed the framework to "
-        "extract entities and relationships from overlapping text chunks and organize "
-        "them into a weighted knowledge graph.\n\n"
-        "## Community Detection\n"
-        "To summarize global themes across the entire corpus, GraphRAG applies the "
-        "Leiden Algorithm to partition the knowledge graph into hierarchical communities. "
-        "Each community receives a bottom-up summary report generated by an LLM, which "
-        "Darren Edge and his team found outperforms Vector RAG on global questions.\n\n"
-        "## Retrieval Baselines\n"
-        "For retrieval baselines, engineers often pair dense embeddings with FAISS "
-        "for fast approximate nearest neighbor search, or use NumPy cosine similarity "
-        "on smaller datasets. In contrast, the framework executes parallel map-reduce queries "
-        "over community reports to synthesize answers grounded in multiple documents."
+        "# GraphRAG Architecture and Motivation\n"
+        "Microsoft Research developed GraphRAG, led by Darren Edge and Ha Trinh, to support "
+        "global sensemaking over large private text corpora where conventional Vector RAG fails. "
+        "While Vector RAG excels at localized fact retrieval using dense embeddings and nearest-neighbor "
+        "search, it cannot synthesize high-level themes across an entire dataset. GraphRAG solves this "
+        "by building a two-stage graph index: first extracting an entity knowledge graph from 600-token "
+        "text chunks with 100-token overlaps, and then pre-generating hierarchical community summaries.\n\n"
+        "## Entity Extraction and Self-Reflection Gleaning\n"
+        "During indexing, GPT-4-turbo extracts named entities, their types, and descriptions, along with "
+        "relationships between clearly related entities. Longer text chunks reduce API calls but suffer "
+        "from degraded recall due to the Lost-in-the-Middle effect. To recover missed entities without "
+        "shrinking chunk size excessively, GraphRAG applies multi-turn self-reflection gleaning, using "
+        "a logit-biased YES/NO check to decide whether to ask the LLM for missed entities. Duplicate "
+        "entity mentions across chunks are reconciled via exact string matching and summarized into a "
+        "single canonical description, while duplicate relationships are aggregated into weighted edges "
+        "whose weight equals the occurrence count.\n\n"
+        "## Hierarchical Leiden Community Detection\n"
+        "Once the weighted knowledge graph is constructed, Microsoft Research applies the Leiden "
+        "algorithm via the graspologic library to recursively partition the graph into nested modular "
+        "communities. Unlike the older Louvain algorithm, Leiden guarantees well-connected communities. "
+        "Recursive partitioning creates levels C0 through C3, where C0 represents coarse root-level "
+        "communities and C3 represents fine-grained leaf communities. Each level forms a mutually "
+        "exclusive, collectively exhaustive partition of all graph nodes.\n\n"
+        "## Bottom-Up Summarization and Map-Reduce Querying\n"
+        "GraphRAG generates report-like community summaries bottom-up within a fixed 8k-token context "
+        "window. For leaf communities, edges are prioritized by combined source and target node degree "
+        "so the most prominent entities fit inside the context budget. Higher-level communities "
+        "recursively substitute shorter sub-community summaries when raw element descriptions exceed "
+        "8k tokens. At query time, GraphRAG shuffles community summaries, runs parallel map calls to "
+        "generate scored partial answers (0 to 100), filters out zero-score responses, and reduces the "
+        "highest-scoring partial answers into a final global response.\n\n"
+        "## Retrieval Baselines and Vector Search\n"
+        "In the evaluation, GraphRAG levels C0 through C3 were benchmarked against two baselines: "
+        "Vector RAG semantic search (SS) and direct map-reduce source text summarization (TS). "
+        "Production Vector RAG pipelines typically encode text chunks with dense embeddings and index "
+        "them using FAISS for fast approximate nearest-neighbor search, whereas smaller datasets can "
+        "use exact cosine similarity in NumPy. Although TS matches GraphRAG in comprehensiveness, "
+        "root-level C0 community summaries require over 97 percent fewer context tokens per query.\n\n"
+        "## Datasets and Evaluation with LLM-as-a-Judge and Claimify\n"
+        "Darren Edge and his team evaluated GraphRAG on two real-world corpora in the one-million-token "
+        "range: Behind the Tech podcast transcripts hosted by Microsoft CTO Kevin Scott (1,669 chunks, "
+        "8,564 nodes, 20,691 edges) and MultiHop-RAG news articles (3,197 chunks, 15,754 nodes, 19,520 "
+        "edges). Because global sensemaking questions have no single ground-truth answer, the team "
+        "used LLM-as-a-Judge head-to-head comparisons across Comprehensiveness, Diversity, Empowerment, "
+        "and a Directness control criterion, validated with Wilcoxon signed-rank tests. GraphRAG achieved "
+        "72 to 83 percent comprehensiveness win rates and 62 to 82 percent diversity win rates over "
+        "Vector RAG. In Experiment 2, the authors validated these results using Claimify to extract "
+        "47,075 atomic factual claims and Scikit-learn agglomerative clustering with 1 minus ROUGE-L "
+        "distance, confirming 78 percent alignment with LLM-as-a-Judge comprehensiveness winners."
     )
 
     chunks = chunker.chunk_text_hierarchical(sample_doc, doc_title="GraphRAG Paper")
@@ -463,16 +524,22 @@ if __name__ == "__main__":
     )
     client = build_ollama_client()
 
-    merged = ChunkExtraction()
+    per_chunk_extractions: list[ChunkExtraction] = []
     all_stats: list[dict] = []
-    total_dropped = 0
+    total_dropped_e = 0
+    total_dropped_r = 0
+    total_entities = 0
+    total_rels = 0
 
     total_start = time.perf_counter()
     for i, chunk in enumerate(chunks, start=1):
         t0 = time.perf_counter()
         result, stats = extract_and_glean_chunk(chunk, client=client)
-        merged, new_e, new_r = _merge_chunk_additions(merged, result)
-        total_dropped += stats["dropped_low_conf"]
+        per_chunk_extractions.append(result)
+        total_entities += len(result.entities)
+        total_rels += len(result.relationships)
+        total_dropped_e += stats["dropped_low_conf_entities"]
+        total_dropped_r += stats["dropped_low_conf_rels"]
         all_stats.append({"chunk": i, **stats})
 
         gate_summary = ", ".join(
@@ -482,22 +549,22 @@ if __name__ == "__main__":
         ) or "skipped"
         print(
             f"[Chunk {i}/{len(chunks)}] {time.perf_counter() - t0:.2f}s | "
-            f"+{new_e} entities, +{new_r} rels | "
+            f"{len(result.entities)} entities, {len(result.relationships)} rels | "
             f"gate=[{gate_summary}] | "
             f"gleaned=+{stats['gleaned_entities']}e/+{stats['gleaned_rels']}r | "
-            f"dropped_low_conf={stats['dropped_low_conf']}"
+            f"dropped_low_conf={stats['dropped_low_conf_entities']}e/{stats['dropped_low_conf_rels']}r"
         )
 
     out_path = save_extraction(
-        merged,
+        per_chunk_extractions,
         OUTPUT_DIR / "extractions.json",
         source_text=sample_doc,
         chunks=chunks,
         glean_stats=all_stats,
     )
     print(
-        f"\nSaved {len(merged.entities)} entities and "
-        f"{len(merged.relationships)} relationships "
-        f"(dropped {total_dropped} below {CONFIDENCE_THRESHOLD}) "
+        f"\nSaved {len(per_chunk_extractions)} chunk extractions "
+        f"({total_entities} raw entity mentions, {total_rels} raw relationships; "
+        f"dropped {total_dropped_e}e/{total_dropped_r}r below {CONFIDENCE_THRESHOLD}) "
         f"to {out_path} in {time.perf_counter() - total_start:.2f}s"
     )

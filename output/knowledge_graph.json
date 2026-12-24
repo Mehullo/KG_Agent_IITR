@@ -1,0 +1,1105 @@
+{
+  "stats": {
+    "num_nodes": 32,
+    "num_connected_nodes": 27,
+    "num_isolated_nodes": 5,
+    "isolated_nodes": [
+      "C0",
+      "C3",
+      "DIRECTNESS",
+      "EMPOWERMENT",
+      "MULTIHOP-RAG"
+    ],
+    "num_edges": 24,
+    "density": 0.0484,
+    "connected_components": 9,
+    "top_degree_nodes": [
+      [
+        "GRAPHRAG",
+        11
+      ],
+      [
+        "MICROSOFT RESEARCH",
+        5
+      ],
+      [
+        "LLM-AS-A-JUDGE",
+        3
+      ],
+      [
+        "VECTOR RAG",
+        3
+      ],
+      [
+        "DARREN EDGE",
+        2
+      ]
+    ],
+    "repeated_edges": [
+      [
+        "GRAPHRAG",
+        "VECTOR RAG",
+        2
+      ]
+    ],
+    "leiden_backend": "leidenalg",
+    "num_hierarchy_levels": 1,
+    "communities_per_level": {
+      "C0": 6
+    }
+  },
+  "graph": {
+    "directed": false,
+    "multigraph": false,
+    "graph": {},
+    "nodes": [
+      {
+        "entity_type": "ORGANIZATION",
+        "raw_descriptions": [
+          "The organization that developed GraphRAG to support global sensemaking over large private text corpora."
+        ],
+        "description": "The organization that developed GraphRAG to support global sensemaking over large private text corpora.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_1",
+        "id": "MICROSOFT RESEARCH"
+      },
+      {
+        "entity_type": "PERSON",
+        "raw_descriptions": [
+          "A leader in the development of GraphRAG at Microsoft Research.",
+          "Evaluated GraphRAG on real-world corpora."
+        ],
+        "description": "Darren Edge is a leader in the development of GraphRAG at Microsoft Research who evaluated GraphRAG on real-world corpora.",
+        "mention_count": 2,
+        "source_chunks": [
+          0,
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_1",
+        "id": "DARREN EDGE"
+      },
+      {
+        "entity_type": "PERSON",
+        "raw_descriptions": [
+          "A leader in the development of GraphRAG at Microsoft Research."
+        ],
+        "description": "A leader in the development of GraphRAG at Microsoft Research.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_1",
+        "id": "HA TRINH"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "A technology designed to synthesize high-level themes across large datasets where conventional Vector RAG fails. It builds a two-stage graph index involving entity extraction and hierarchical community summaries.",
+          "A retrieval system benchmarked against baselines; levels C0 through C3 were evaluated. It produces community summaries and is compared for comprehensiveness and diversity against Vector RAG."
+        ],
+        "description": "GRAPHRAG is a retrieval system and technology designed to synthesize high-level themes across large datasets where conventional Vector RAG fails, utilizing a two-stage graph index involving entity extraction and hierarchical community summaries to produce community summaries that are benchmarked against baselines at levels C0 through C3 for comprehensiveness and diversity.",
+        "mention_count": 2,
+        "source_chunks": [
+          0,
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_0",
+        "id": "GRAPHRAG"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "A technology that excels at localized fact retrieval using dense embeddings and nearest-neighbor search but cannot synthesize high-level themes across entire datasets.",
+          "A retrieval baseline using dense embeddings and approximate nearest-neighbor search. Production pipelines use FAISS, while smaller datasets may use NumPy for exact cosine similarity."
+        ],
+        "description": "VECTOR RAG is a retrieval baseline that excels at localized fact retrieval using dense embeddings and approximate nearest-neighbor search, utilizing FAISS for production pipelines or NumPy for exact cosine similarity on smaller datasets, but it cannot synthesize high-level themes across entire datasets.",
+        "mention_count": 2,
+        "source_chunks": [
+          0,
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_4",
+        "id": "VECTOR RAG"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "A Large Language Model (LLM) used by GraphRAG to extract named entities, types, descriptions, and relationships during indexing."
+        ],
+        "description": "A Large Language Model (LLM) used by GraphRAG to extract named entities, types, descriptions, and relationships during indexing.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_0",
+        "id": "GPT-4-TURBO"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "An algorithm applied to the weighted knowledge graph to recursively partition it into nested modular communities, guaranteeing well-connected communities unlike the Louvain algorithm."
+        ],
+        "description": "An algorithm applied to the weighted knowledge graph to recursively partition it into nested modular communities, guaranteeing well-connected communities unlike the Louvain algorithm.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_1",
+        "id": "LEIDEN ALGORITHM"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "A library used by Microsoft Research to apply the Leiden algorithm."
+        ],
+        "description": "A library used by Microsoft Research to apply the Leiden algorithm.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_1",
+        "id": "GRASPOLIC"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "An older algorithm used for community detection that does not guarantee well-connected communities."
+        ],
+        "description": "An older algorithm used for community detection that does not guarantee well-connected communities.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_1",
+        "id": "LOUVAIN ALGORITHM"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "A data structure constructed by GraphRAG by extracting entities from text chunks with 100-token overlaps."
+        ],
+        "description": "A data structure constructed by GraphRAG by extracting entities from text chunks with 100-token overlaps.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_0",
+        "id": "ENTITY KNOWLEDGE GRAPH"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "Pre-generated summaries organized into levels (C0 through C3) representing coarse root-level to fine-grained leaf communities."
+        ],
+        "description": "Pre-generated summaries organized into levels (C0 through C3) representing coarse root-level to fine-grained leaf communities.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_0",
+        "id": "HIERARCHICAL COMMUNITY SUMMARIES"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "A process used by GraphRAG to recover missed entities without shrinking chunk size excessively, utilizing logit-biased YES/NO checks."
+        ],
+        "description": "A process used by GraphRAG to recover missed entities without shrinking chunk size excessively, utilizing logit-biased YES/NO checks.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_0",
+        "id": "SELF-REFLECTION GLEANING"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "A query processing method where GraphRAG shuffles community summaries, runs parallel map calls to generate scored partial answers, and reduces the highest-scoring answers into a final global response."
+        ],
+        "description": "A query processing method where GraphRAG shuffles community summaries, runs parallel map calls to generate scored partial answers, and reduces the highest-scoring answers into a final global response.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_0",
+        "id": "MAP-REDUCE QUERYING"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "Represents coarse root-level communities in the hierarchical partitioning of the graph."
+        ],
+        "description": "Represents coarse root-level communities in the hierarchical partitioning of the graph.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": true,
+        "community_l0": null,
+        "id": "C0"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "Represents fine-grained leaf communities in the hierarchical partitioning of the graph."
+        ],
+        "description": "Represents fine-grained leaf communities in the hierarchical partitioning of the graph.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": true,
+        "community_l0": null,
+        "id": "C3"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "A phenomenon where longer text chunks suffer from degraded recall."
+        ],
+        "description": "A phenomenon where longer text chunks suffer from degraded recall.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_0",
+        "id": "LOST-IN-THE-MIDDLE EFFECT"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "Relationships in the knowledge graph where the weight equals the occurrence count of duplicate relationships."
+        ],
+        "description": "Relationships in the knowledge graph where the weight equals the occurrence count of duplicate relationships.",
+        "mention_count": 1,
+        "source_chunks": [
+          0
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_0",
+        "id": "WEIGHTED EDGES"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "A technology used in production Vector RAG pipelines for fast approximate nearest-neighbor search."
+        ],
+        "description": "A technology used in production Vector RAG pipelines for fast approximate nearest-neighbor search.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_4",
+        "id": "FAISS"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "A technology used for exact cosine similarity in smaller datasets."
+        ],
+        "description": "A technology used for exact cosine similarity in smaller datasets.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_4",
+        "id": "NUMPY"
+      },
+      {
+        "entity_type": "PERSON",
+        "raw_descriptions": [
+          "Host of the Behind the Tech podcast; Microsoft CTO."
+        ],
+        "description": "Host of the Behind the Tech podcast; Microsoft CTO.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_3",
+        "id": "KEVIN SCOTT"
+      },
+      {
+        "entity_type": "ORGANIZATION",
+        "raw_descriptions": [
+          "Organization associated with Kevin Scott as CTO."
+        ],
+        "description": "Organization associated with Kevin Scott as CTO.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_3",
+        "id": "MICROSOFT"
+      },
+      {
+        "entity_type": "LOCATION",
+        "raw_descriptions": [
+          "Podcast transcripts used as a real-world corpus for evaluation (1,669 chunks, 8,564 nodes, 20,691 edges)."
+        ],
+        "description": "Podcast transcripts used as a real-world corpus for evaluation (1,669 chunks, 8,564 nodes, 20,691 edges).",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_3",
+        "id": "BEHIND THE TECH"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "A concept representing news articles used as a real-world corpus for evaluation (3,197 chunks, 15,754 nodes, 19,520 edges)."
+        ],
+        "description": "A concept representing news articles used as a real-world corpus for evaluation (3,197 chunks, 15,754 nodes, 19,520 edges).",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": true,
+        "community_l0": null,
+        "id": "MULTIHOP-RAG"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "A methodology used for head-to-head comparisons across Comprehensiveness, Diversity, Empowerment, and Directness criteria. Validated with Wilcoxon signed-rank tests."
+        ],
+        "description": "A methodology used for head-to-head comparisons across Comprehensiveness, Diversity, Empowerment, and Directness criteria. Validated with Wilcoxon signed-rank tests.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_2",
+        "id": "LLM-AS-A-JUDGE"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "A technology used to extract 47,075 atomic factual claims."
+        ],
+        "description": "A technology used to extract 47,075 atomic factual claims.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_0",
+        "id": "CLAIMIFY"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "A technology used for agglomerative clustering with 1 minus ROUGE-L distance."
+        ],
+        "description": "A technology used for agglomerative clustering with 1 minus ROUGE-L distance.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_5",
+        "id": "SCIKIT-LEARN"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "A statistical test used to validate LLM-as-a-Judge comparisons."
+        ],
+        "description": "A statistical test used to validate LLM-as-a-Judge comparisons.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_2",
+        "id": "WILCOXON SIGNED-RANK TESTS"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "A criterion used in LLM-as-a-Judge comparisons; GraphRAG achieved 72 to 83 percent win rates over Vector RAG."
+        ],
+        "description": "A criterion used in LLM-as-a-Judge comparisons; GraphRAG achieved 72 to 83 percent win rates over Vector RAG.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_2",
+        "id": "COMPREHENSIVENESS"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "A criterion used in LLM-as-a-Judge comparisons; GraphRAG achieved 62 to 82 percent win rates over Vector RAG."
+        ],
+        "description": "A criterion used in LLM-as-a-Judge comparisons; GraphRAG achieved 62 to 82 percent win rates over Vector RAG.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_2",
+        "id": "DIVERSITY"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "A criterion used in LLM-as-a-Judge comparisons."
+        ],
+        "description": "A criterion used in LLM-as-a-Judge comparisons.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": true,
+        "community_l0": null,
+        "id": "EMPOWERMENT"
+      },
+      {
+        "entity_type": "CONCEPT",
+        "raw_descriptions": [
+          "A control criterion used in LLM-as-a-Judge comparisons."
+        ],
+        "description": "A control criterion used in LLM-as-a-Judge comparisons.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": true,
+        "community_l0": null,
+        "id": "DIRECTNESS"
+      },
+      {
+        "entity_type": "TECHNOLOGY",
+        "raw_descriptions": [
+          "A metric used in Scikit-learn clustering distance calculations."
+        ],
+        "description": "A metric used in Scikit-learn clustering distance calculations.",
+        "mention_count": 1,
+        "source_chunks": [
+          1
+        ],
+        "is_isolated": false,
+        "community_l0": "C0_5",
+        "id": "ROUGE-L"
+      }
+    ],
+    "links": [
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Microsoft Research developed GraphRAG."
+        ],
+        "description": "Microsoft Research developed GraphRAG.",
+        "source_chunks": [
+          0
+        ],
+        "source": "MICROSOFT RESEARCH",
+        "target": "GRAPHRAG"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Darren Edge is a leader in the development of GraphRAG at Microsoft Research."
+        ],
+        "description": "Darren Edge is a leader in the development of GraphRAG at Microsoft Research.",
+        "source_chunks": [
+          0
+        ],
+        "source": "MICROSOFT RESEARCH",
+        "target": "DARREN EDGE"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Ha Trinh is a leader in the development of GraphRAG at Microsoft Research."
+        ],
+        "description": "Ha Trinh is a leader in the development of GraphRAG at Microsoft Research.",
+        "source_chunks": [
+          0
+        ],
+        "source": "MICROSOFT RESEARCH",
+        "target": "HA TRINH"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Microsoft Research applies the Leiden algorithm via the graspologic library."
+        ],
+        "description": "Microsoft Research applies the Leiden algorithm via the graspologic library.",
+        "source_chunks": [
+          0
+        ],
+        "source": "MICROSOFT RESEARCH",
+        "target": "GRASPOLIC"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Microsoft Research applies the Leiden algorithm via the graspologic library."
+        ],
+        "description": "Microsoft Research applies the Leiden algorithm via the graspologic library.",
+        "source_chunks": [
+          0
+        ],
+        "source": "MICROSOFT RESEARCH",
+        "target": "LEIDEN ALGORITHM"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Darren Edge and his team evaluated GraphRAG on real-world corpora."
+        ],
+        "description": "Darren Edge and his team evaluated GraphRAG on real-world corpora.",
+        "source_chunks": [
+          1
+        ],
+        "source": "DARREN EDGE",
+        "target": "GRAPHRAG"
+      },
+      {
+        "weight": 2,
+        "raw_descriptions": [
+          "GraphRAG was developed to solve the limitations of Vector RAG regarding high-level theme synthesis.",
+          "GraphRAG levels C0 through C3 were benchmarked against Vector RAG. GraphRAG achieved higher comprehensiveness and diversity win rates."
+        ],
+        "description": "GraphRAG was developed to solve the limitations of Vector RAG regarding high-level theme synthesis, and levels C0 through C3 of GraphRAG were benchmarked against Vector RAG, achieving higher comprehensiveness and diversity win rates.",
+        "source_chunks": [
+          0,
+          1
+        ],
+        "source": "GRAPHRAG",
+        "target": "VECTOR RAG"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "GraphRAG uses GPT-4-turbo to extract named entities, types, descriptions, and relationships during indexing."
+        ],
+        "description": "GraphRAG uses GPT-4-turbo to extract named entities, types, descriptions, and relationships during indexing.",
+        "source_chunks": [
+          0
+        ],
+        "source": "GRAPHRAG",
+        "target": "GPT-4-TURBO"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "GraphRAG builds an entity knowledge graph as part of its two-stage index construction."
+        ],
+        "description": "GraphRAG builds an entity knowledge graph as part of its two-stage index construction.",
+        "source_chunks": [
+          0
+        ],
+        "source": "GRAPHRAG",
+        "target": "ENTITY KNOWLEDGE GRAPH"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "GraphRAG pre-generates hierarchical community summaries as part of its architecture."
+        ],
+        "description": "GraphRAG pre-generates hierarchical community summaries as part of its architecture.",
+        "source_chunks": [
+          0
+        ],
+        "source": "GRAPHRAG",
+        "target": "HIERARCHICAL COMMUNITY SUMMARIES"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "GraphRAG applies multi-turn self-reflection gleaning to recover missed entities."
+        ],
+        "description": "GraphRAG applies multi-turn self-reflection gleaning to recover missed entities.",
+        "source_chunks": [
+          0
+        ],
+        "source": "GRAPHRAG",
+        "target": "SELF-REFLECTION GLEANING"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "GraphRAG uses map-reduce querying to generate and reduce partial answers into a final global response."
+        ],
+        "description": "GraphRAG uses map-reduce querying to generate and reduce partial answers into a final global response.",
+        "source_chunks": [
+          0
+        ],
+        "source": "GRAPHRAG",
+        "target": "MAP-REDUCE QUERYING"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "GraphRAG addresses the Lost-in-the-Middle effect caused by longer text chunks during indexing."
+        ],
+        "description": "GraphRAG addresses the Lost-in-the-Middle effect caused by longer text chunks during indexing.",
+        "source_chunks": [
+          0
+        ],
+        "source": "GRAPHRAG",
+        "target": "LOST-IN-THE-MIDDLE EFFECT"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "GraphRAG aggregates duplicate relationships into weighted edges where the weight equals the occurrence count."
+        ],
+        "description": "GraphRAG aggregates duplicate relationships into weighted edges where the weight equals the occurrence count.",
+        "source_chunks": [
+          0
+        ],
+        "source": "GRAPHRAG",
+        "target": "WEIGHTED EDGES"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Claimify was used in Experiment 2 to extract atomic factual claims from GraphRAG results."
+        ],
+        "description": "Claimify was used in Experiment 2 to extract atomic factual claims from GraphRAG results.",
+        "source_chunks": [
+          1
+        ],
+        "source": "GRAPHRAG",
+        "target": "CLAIMIFY"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Production Vector RAG pipelines encode text chunks and index them using FAISS for fast approximate nearest-neighbor search."
+        ],
+        "description": "Production Vector RAG pipelines encode text chunks and index them using FAISS for fast approximate nearest-neighbor search.",
+        "source_chunks": [
+          1
+        ],
+        "source": "VECTOR RAG",
+        "target": "FAISS"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Smaller datasets within Vector RAG pipelines use exact cosine similarity in NumPy."
+        ],
+        "description": "Smaller datasets within Vector RAG pipelines use exact cosine similarity in NumPy.",
+        "source_chunks": [
+          1
+        ],
+        "source": "VECTOR RAG",
+        "target": "NUMPY"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "The Leiden algorithm is contrasted with the older Louvain algorithm, which does not guarantee well-connected communities."
+        ],
+        "description": "The Leiden algorithm is contrasted with the older Louvain algorithm, which does not guarantee well-connected communities.",
+        "source_chunks": [
+          0
+        ],
+        "source": "LEIDEN ALGORITHM",
+        "target": "LOUVAIN ALGORITHM"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Kevin Scott hosts the Behind the Tech podcast, which was used as a corpus for evaluation."
+        ],
+        "description": "Kevin Scott hosts the Behind the Tech podcast, which was used as a corpus for evaluation.",
+        "source_chunks": [
+          1
+        ],
+        "source": "KEVIN SCOTT",
+        "target": "BEHIND THE TECH"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Kevin Scott is the CTO of Microsoft."
+        ],
+        "description": "Kevin Scott is the CTO of Microsoft.",
+        "source_chunks": [
+          1
+        ],
+        "source": "KEVIN SCOTT",
+        "target": "MICROSOFT"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "LLM-as-a-Judge was used for head-to-head comparisons across the Comprehensiveness criterion."
+        ],
+        "description": "LLM-as-a-Judge was used for head-to-head comparisons across the Comprehensiveness criterion.",
+        "source_chunks": [
+          1
+        ],
+        "source": "LLM-AS-A-JUDGE",
+        "target": "COMPREHENSIVENESS"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "LLM-as-a-Judge was used for head-to-head comparisons across the Diversity criterion."
+        ],
+        "description": "LLM-as-a-Judge was used for head-to-head comparisons across the Diversity criterion.",
+        "source_chunks": [
+          1
+        ],
+        "source": "LLM-AS-A-JUDGE",
+        "target": "DIVERSITY"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "LLM-as-a-Judge comparisons were validated with Wilcoxon signed-rank tests."
+        ],
+        "description": "LLM-as-a-Judge comparisons were validated with Wilcoxon signed-rank tests.",
+        "source_chunks": [
+          1
+        ],
+        "source": "LLM-AS-A-JUDGE",
+        "target": "WILCOXON SIGNED-RANK TESTS"
+      },
+      {
+        "weight": 1,
+        "raw_descriptions": [
+          "Scikit-learn agglomerative clustering used 1 minus ROUGE-L distance for calculations."
+        ],
+        "description": "Scikit-learn agglomerative clustering used 1 minus ROUGE-L distance for calculations.",
+        "source_chunks": [
+          1
+        ],
+        "source": "SCIKIT-LEARN",
+        "target": "ROUGE-L"
+      }
+    ]
+  },
+  "hierarchy": {
+    "backend": "leidenalg",
+    "num_levels": 1,
+    "root_ids": [
+      "C0_0",
+      "C0_1",
+      "C0_2",
+      "C0_3",
+      "C0_4",
+      "C0_5"
+    ],
+    "isolated_nodes": [
+      "C0",
+      "C3",
+      "DIRECTNESS",
+      "EMPOWERMENT",
+      "MULTIHOP-RAG"
+    ],
+    "communities": {
+      "C0_0": {
+        "community_id": "C0_0",
+        "level": 0,
+        "parent_id": null,
+        "children_ids": [],
+        "nodes": [
+          "CLAIMIFY",
+          "ENTITY KNOWLEDGE GRAPH",
+          "GPT-4-TURBO",
+          "GRAPHRAG",
+          "HIERARCHICAL COMMUNITY SUMMARIES",
+          "LOST-IN-THE-MIDDLE EFFECT",
+          "MAP-REDUCE QUERYING",
+          "SELF-REFLECTION GLEANING",
+          "WEIGHTED EDGES"
+        ],
+        "num_nodes": 9,
+        "num_internal_edges": 8,
+        "modularity_of_split": 0.5856,
+        "is_leaf": true,
+        "prioritized_edges": [
+          {
+            "source": "CLAIMIFY",
+            "target": "GRAPHRAG",
+            "weight": 1,
+            "combined_degree": 12
+          },
+          {
+            "source": "ENTITY KNOWLEDGE GRAPH",
+            "target": "GRAPHRAG",
+            "weight": 1,
+            "combined_degree": 12
+          },
+          {
+            "source": "GPT-4-TURBO",
+            "target": "GRAPHRAG",
+            "weight": 1,
+            "combined_degree": 12
+          },
+          {
+            "source": "GRAPHRAG",
+            "target": "SELF-REFLECTION GLEANING",
+            "weight": 1,
+            "combined_degree": 12
+          },
+          {
+            "source": "HIERARCHICAL COMMUNITY SUMMARIES",
+            "target": "GRAPHRAG",
+            "weight": 1,
+            "combined_degree": 12
+          },
+          {
+            "source": "LOST-IN-THE-MIDDLE EFFECT",
+            "target": "GRAPHRAG",
+            "weight": 1,
+            "combined_degree": 12
+          },
+          {
+            "source": "MAP-REDUCE QUERYING",
+            "target": "GRAPHRAG",
+            "weight": 1,
+            "combined_degree": 12
+          },
+          {
+            "source": "WEIGHTED EDGES",
+            "target": "GRAPHRAG",
+            "weight": 1,
+            "combined_degree": 12
+          }
+        ]
+      },
+      "C0_1": {
+        "community_id": "C0_1",
+        "level": 0,
+        "parent_id": null,
+        "children_ids": [],
+        "nodes": [
+          "DARREN EDGE",
+          "GRASPOLIC",
+          "HA TRINH",
+          "LEIDEN ALGORITHM",
+          "LOUVAIN ALGORITHM",
+          "MICROSOFT RESEARCH"
+        ],
+        "num_nodes": 6,
+        "num_internal_edges": 5,
+        "modularity_of_split": 0.5856,
+        "is_leaf": true,
+        "prioritized_edges": [
+          {
+            "source": "DARREN EDGE",
+            "target": "MICROSOFT RESEARCH",
+            "weight": 1,
+            "combined_degree": 7
+          },
+          {
+            "source": "MICROSOFT RESEARCH",
+            "target": "LEIDEN ALGORITHM",
+            "weight": 1,
+            "combined_degree": 7
+          },
+          {
+            "source": "MICROSOFT RESEARCH",
+            "target": "GRASPOLIC",
+            "weight": 1,
+            "combined_degree": 6
+          },
+          {
+            "source": "MICROSOFT RESEARCH",
+            "target": "HA TRINH",
+            "weight": 1,
+            "combined_degree": 6
+          },
+          {
+            "source": "LEIDEN ALGORITHM",
+            "target": "LOUVAIN ALGORITHM",
+            "weight": 1,
+            "combined_degree": 3
+          }
+        ]
+      },
+      "C0_2": {
+        "community_id": "C0_2",
+        "level": 0,
+        "parent_id": null,
+        "children_ids": [],
+        "nodes": [
+          "COMPREHENSIVENESS",
+          "DIVERSITY",
+          "LLM-AS-A-JUDGE",
+          "WILCOXON SIGNED-RANK TESTS"
+        ],
+        "num_nodes": 4,
+        "num_internal_edges": 3,
+        "modularity_of_split": 0.5856,
+        "is_leaf": true,
+        "prioritized_edges": [
+          {
+            "source": "LLM-AS-A-JUDGE",
+            "target": "COMPREHENSIVENESS",
+            "weight": 1,
+            "combined_degree": 4
+          },
+          {
+            "source": "LLM-AS-A-JUDGE",
+            "target": "DIVERSITY",
+            "weight": 1,
+            "combined_degree": 4
+          },
+          {
+            "source": "LLM-AS-A-JUDGE",
+            "target": "WILCOXON SIGNED-RANK TESTS",
+            "weight": 1,
+            "combined_degree": 4
+          }
+        ]
+      },
+      "C0_3": {
+        "community_id": "C0_3",
+        "level": 0,
+        "parent_id": null,
+        "children_ids": [],
+        "nodes": [
+          "BEHIND THE TECH",
+          "KEVIN SCOTT",
+          "MICROSOFT"
+        ],
+        "num_nodes": 3,
+        "num_internal_edges": 2,
+        "modularity_of_split": 0.5856,
+        "is_leaf": true,
+        "prioritized_edges": [
+          {
+            "source": "BEHIND THE TECH",
+            "target": "KEVIN SCOTT",
+            "weight": 1,
+            "combined_degree": 3
+          },
+          {
+            "source": "MICROSOFT",
+            "target": "KEVIN SCOTT",
+            "weight": 1,
+            "combined_degree": 3
+          }
+        ]
+      },
+      "C0_4": {
+        "community_id": "C0_4",
+        "level": 0,
+        "parent_id": null,
+        "children_ids": [],
+        "nodes": [
+          "FAISS",
+          "NUMPY",
+          "VECTOR RAG"
+        ],
+        "num_nodes": 3,
+        "num_internal_edges": 2,
+        "modularity_of_split": 0.5856,
+        "is_leaf": true,
+        "prioritized_edges": [
+          {
+            "source": "FAISS",
+            "target": "VECTOR RAG",
+            "weight": 1,
+            "combined_degree": 4
+          },
+          {
+            "source": "NUMPY",
+            "target": "VECTOR RAG",
+            "weight": 1,
+            "combined_degree": 4
+          }
+        ]
+      },
+      "C0_5": {
+        "community_id": "C0_5",
+        "level": 0,
+        "parent_id": null,
+        "children_ids": [],
+        "nodes": [
+          "ROUGE-L",
+          "SCIKIT-LEARN"
+        ],
+        "num_nodes": 2,
+        "num_internal_edges": 1,
+        "modularity_of_split": 0.5856,
+        "is_leaf": true,
+        "prioritized_edges": [
+          {
+            "source": "ROUGE-L",
+            "target": "SCIKIT-LEARN",
+            "weight": 1,
+            "combined_degree": 2
+          }
+        ]
+      }
+    },
+    "levels": {
+      "0": {
+        "C0_0": [
+          "CLAIMIFY",
+          "ENTITY KNOWLEDGE GRAPH",
+          "GPT-4-TURBO",
+          "GRAPHRAG",
+          "HIERARCHICAL COMMUNITY SUMMARIES",
+          "LOST-IN-THE-MIDDLE EFFECT",
+          "MAP-REDUCE QUERYING",
+          "SELF-REFLECTION GLEANING",
+          "WEIGHTED EDGES"
+        ],
+        "C0_1": [
+          "DARREN EDGE",
+          "GRASPOLIC",
+          "HA TRINH",
+          "LEIDEN ALGORITHM",
+          "LOUVAIN ALGORITHM",
+          "MICROSOFT RESEARCH"
+        ],
+        "C0_2": [
+          "COMPREHENSIVENESS",
+          "DIVERSITY",
+          "LLM-AS-A-JUDGE",
+          "WILCOXON SIGNED-RANK TESTS"
+        ],
+        "C0_3": [
+          "BEHIND THE TECH",
+          "KEVIN SCOTT",
+          "MICROSOFT"
+        ],
+        "C0_4": [
+          "FAISS",
+          "NUMPY",
+          "VECTOR RAG"
+        ],
+        "C0_5": [
+          "ROUGE-L",
+          "SCIKIT-LEARN"
+        ]
+      }
+    }
+  }
+}

@@ -1,9 +1,9 @@
 # Internship Progress Tracker
 
-- **Current Phase:** Phase 2 Complete -> Starting Phase 3 (KG Builder, Community Detection & Summarizer)
-- **Current Day:** Day 9 of 21 (`01_chunker.py`, `02_vector_rag.py`, `03_extractor.py`, `03b_gleaner.py`, and `output/` persistence all verified end-to-end on RTX 4050 `qwen3.5-4b-text`)
+- **Current Phase:** Phase 3 In Progress (`04_graph_builder.py` + Hierarchical Leiden Complete -> Next: `05_summarizer.py`)
+- **Current Day:** Day 10 of 21 (`03_extractor.py` post-gleaning confidence filter + `04_graph_builder.py` KG builder, canonical LLM summarization, strict `leidenalg` hierarchy, isolated-node segregation & component-aware plotting all verified locally)
 - **Workspace Paths:** Core project in `graphrag/`, artifacts in `output/`, LeetCode in `Practice/LeetCode/` (gitignored), notes in `PotentialImprovements.md` (gitignored)
-- **Pace Status:** Strong engineering depth — audited `02_vector_rag.py` and `03_extractor.py` line-by-line, separated dual-chunk gleaning into `03b_gleaner.py`, and caught real cross-chunk `"GRAPHRAG"` vs. `"GRAPH RAG"` entity drift. Ready to hand-code `04_graph_builder.py` next!
+- **Pace Status:** Phase 3 KG + Leiden pipeline verified end-to-end on RTX 4050 (`qwen3.5-4b-text` + `leidenalg`). Ready for `05_summarizer.py` (bottom-up community summaries, Edge et al. Sec. 3.1.5)!
 
 ## Completed Learning vs. Practice
 - [x] Days 1–2 Videos: CS50P Lectures 0–4
@@ -16,7 +16,17 @@
 - [x] Phase 2 Core (`01_chunker.py`): Token-aware sliding-window chunker (600-token chunks, 100-token overlap)
 - [x] Phase 2 Core (`02_vector_rag.py` + `local_embedder.py`): NumPy `O(N)` `argpartition` cosine similarity matching FAISS `IndexFlatIP`, universal `.env`-driven `DEFAULT_TOP_K`, 8K greedy context packing, and RTX 4050 GPU FastEmbed (`onnxruntime-gpu 1.32.0` + CUDA 13 + cuDNN 9)
 - [x] Phase 2 Core (`03_extractor.py` + `03b_gleaner.py`): Local Ollama (`qwen3.5-4b-text`, 2.6 GB, 100% GPU) + LangChain `.with_retry()` + dual-chunk gleaning (600/100 extract -> 2400/200 glean) persisting to `output/extractions.json` & `output/extractions_gleaned.json`
-- [ ] Phase 3 Core (`04_graph_builder.py`): Hand-code entity deduplication, edge aggregation, and $k$-hop BFS *(scaffolded with Leiden/Louvain wrapper)*
+- [x] Phase 3 Core (`04_graph_builder.py`): Entity normalization, exact-string set dedup, occurrence-count edge weights, single-pass LLM canonical summarization, $k$-hop BFS, strict hierarchical Leiden (`leidenalg`), degree-0 segregation, and component-aware plotting
+
+## Day 10 Log (2026-12-24)
+- **Completed:**
+  - Updated `graphrag/03_extractor.py` & `.env`: kept `strength` (`1–10`) in extraction/gleaning prompts (not stored on graph edges), added `confidence` to `ExtractedEntity`, lowered `CONFIDENCE_THRESHOLD` to `0.4`, moved confidence filtering to run **post-gleaning** (dropping `< 0.4` entities/rels and referencing edges), and persisted per-chunk `chunk_extractions` to `output/extractions.json`.
+  - Built full `graphrag/04_graph_builder.py`: lossless normalization (`strip` + `upper` + collapse spaces), exact-string set dedup (no semantic gate), undirected `nx.Graph` with `weight = occurrence count`, single-call post-pass LLM canonical description summarization (`> 600`-token Lost-in-the-Middle warning), $k$-hop BFS verified vs. NetworkX, strict `leidenalg` hierarchical community detection (Louvain fallback removed, `max_cluster_size=10` default, MECE projection, `prioritized_edges` pre-sorted by combined degree).
+  - Segregated degree-0 (isolated) nodes without dropping them (`is_isolated=True`, excluded from Leiden) and implemented component-aware layout plotting to `output/knowledge_graph.png` + persistence to `output/knowledge_graph.json` (with integer level key restore on reload).
+  - Logged Lost-in-the-Middle large-description summarization (`#2`) and degree-0 segregation/component-aware layout (`#3`) in `PotentialImprovements.md`.
+  - Verified end-to-end on expanded 2-chunk doc: `32` nodes (`27` connected, `5` isolated), `24` edges (`GRAPHRAG <-> VECTOR RAG` `w=2`), `4` LLM merge calls (`6.46s`), `6` clean `C0` Leiden communities.
+- **Tomorrow's First Step (Day 11):**
+  - Build `05_summarizer.py` for bottom-up community report generation (Edge et al., 2025, Sec. 3.1.5) reading directly from `output/knowledge_graph.json`, plus consider an orphan-entity gleaning trigger in `03_extractor.py`.
 
 ## Day 9 Log (2026-12-22)
 - **Completed:**
