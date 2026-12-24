@@ -94,7 +94,7 @@ identify all entities of those types from the text and all relationships among t
 
 -Steps-
 1. Identify all entities. For each identified entity, extract:
-   - name: Name of the entity, capitalized (UPPERCASE for consistent deduplication).
+   - name: Name of the entity, capitalized (UPPERCASE for consistent deduplication). ALWAYS preserve normal spaces between words (e.g., "KEVIN SCOTT", NEVER "KEVINSCOTT"; "ARTIFICIAL INTELLIGENCE", NEVER "ARTIFICIALINTELLIGENCE"). Do NOT extract pronouns ("I", "ME", "WE", "YOU", "HE", "SHE", "THEY"), bare years ("2017"), or ungrounded generic nouns ("BOOK").
    - entity_type: One of the following types: [{entity_types}].
    - description: Comprehensive description of the entity's attributes and activities based on the text.
    - confidence: Float score from 0.0 (uncertain/implied) to 1.0 (explicitly stated in the text).
@@ -124,10 +124,11 @@ GLEAN_CHECK_PROMPT = (
 GLEAN_CONTINUE_PROMPT = (
     "MANY entities and relationships were missed in your previous extraction. "
     "Review the same text above and return ONLY the *missed* entities and relationships. "
-    "Do NOT repeat items you already extracted. Reuse exact canonical UPPERCASE names when "
-    "referencing existing entities. For every missed entity, include a `confidence` float (0.0-1.0). "
-    "For every missed relationship, include a `strength` integer (1-10) and a `confidence` "
-    "float (0.0-1.0) reflecting how clearly the text supports the relationship. "
+    "Do NOT repeat items you already extracted. Reuse exact canonical UPPERCASE names with normal "
+    "spaces preserved (e.g., 'KEVIN SCOTT', NEVER 'KEVINSCOTT'). Do NOT extract pronouns ('I', 'WE', "
+    "'YOU'), bare years ('2017'), or generic nouns. For every missed entity, include a `confidence` "
+    "float (0.0-1.0). For every missed relationship, include a `strength` integer (1-10) and a "
+    "`confidence` float (0.0-1.0) reflecting how clearly the text supports the relationship. "
     "Return strictly valid JSON matching the requested schema."
 )
 
