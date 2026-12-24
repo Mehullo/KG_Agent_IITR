@@ -95,7 +95,7 @@ identify all entities of those types from the text and all relationships among t
 -Steps-
 1. Identify all entities. For each identified entity, extract:
    - name: Name of the entity, capitalized (UPPERCASE for consistent deduplication). ALWAYS preserve normal spaces between words (e.g., "KEVIN SCOTT", NEVER "KEVINSCOTT"; "ARTIFICIAL INTELLIGENCE", NEVER "ARTIFICIALINTELLIGENCE"). Do NOT extract pronouns ("I", "ME", "WE", "YOU", "HE", "SHE", "THEY"), bare years ("2017"), or ungrounded generic nouns ("BOOK").
-   - entity_type: One of the following types: [{entity_types}].
+   - entity_type: One of the following types: [{entity_types}] (use WORK for books/podcasts/papers/movies/articles, PRODUCT for named apps/services distinct from underlying TECHNOLOGY, and METRIC for named benchmarks/scores; do NOT invent new types).
    - description: Comprehensive description of the entity's attributes and activities based on the text.
    - confidence: Float score from 0.0 (uncertain/implied) to 1.0 (explicitly stated in the text).
 
@@ -132,7 +132,17 @@ GLEAN_CONTINUE_PROMPT = (
     "Return strictly valid JSON matching the requested schema."
 )
 
-DEFAULT_ENTITY_TYPES = ["ORGANIZATION", "PERSON", "TECHNOLOGY", "CONCEPT", "LOCATION", "EVENT"]
+DEFAULT_ENTITY_TYPES = [
+    "ORGANIZATION",
+    "PERSON",
+    "TECHNOLOGY",
+    "PRODUCT",
+    "WORK",
+    "CONCEPT",
+    "LOCATION",
+    "EVENT",
+    "METRIC",
+]
 
 
 # ---------------------------------------------------------------------------
