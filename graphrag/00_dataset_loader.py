@@ -61,7 +61,7 @@ def _write_jsonl(records: Iterable[dict], path: Path) -> int:
     count = 0
     with path.open("w", encoding="utf-8") as fh:
         for rec in records:
-            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            fh.write(json.dumps(rec, ensure_ascii=False, default=str) + "\n")
             count += 1
     return count
 
