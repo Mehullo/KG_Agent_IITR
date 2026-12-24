@@ -22,8 +22,10 @@ import argparse
 import base64
 import os
 import posixpath
+import re
 from pathlib import Path
 from typing import Iterable
+from urllib.parse import urlsplit, urlunsplit
 
 import requests
 from dotenv import load_dotenv
@@ -32,6 +34,18 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(REPO_ROOT / ".env")
 
 DEFAULT_REPO_NAME = os.getenv("DGX_REPO_NAME", "KG_Agent_IITR")
+
+
+def _normalize_base_url(raw_url: str) -> str:
+    """Normalize DGX_JUPYTER_URL by stripping accidental /lab?... or /tree?... suffixes."""
+    cleaned = raw_url.strip()
+    if not cleaned:
+        return ""
+    parsed = urlsplit(cleaned)
+    if parsed.scheme and parsed.netloc:
+        path = re.sub(r"/(?:lab|tree)(?:/.*)?$", "", parsed.path or "").rstrip("/")
+        return urlunsplit((parsed.scheme, parsed.netloc, path, "", "")).rstrip("/")
+    return re.sub(r"/(?:lab|tree)(?:/.*)?$", "", cleaned.split("?", 1)[0].split("#", 1)[0]).rstrip("/")
 
 
 def _build_remote_path(repo_name: str, local_rel_path: str) -> str:
@@ -154,7 +168,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    base_url = os.getenv("DGX_JUPYTER_URL", "").strip().rstrip("/")
+    base_url = _normalize_base_url(os.getenv("DGX_JUPYTER_URL", ""))
     token = os.getenv("DGX_JUPYTER_TOKEN", "").strip()
 
     if not base_url:

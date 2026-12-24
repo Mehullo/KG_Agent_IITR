@@ -5,7 +5,7 @@ Supports two interchangeable backends:
   1. `ollama` (local RTX 4050, default): native `ollama.Client.chat(...)` keeping
      every chunk in a single KV-cached multi-turn chat session.
   2. `vllm` (remote DGX 96 GB): OpenAI-compatible `ChatOpenAI` pointing to
-     `VLLM_BASE_URL` (default `http://localhost:8000/v1`) with batched async
+     `VLLM_BASE_URL` (default `http://localhost:8001/v1`) with batched async
      concurrency (`asyncio.Semaphore`) and model-specific `extra_body` presets.
 
 Strict Per-Model Output Isolation:
@@ -51,7 +51,7 @@ OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip(
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3.5:4b")
 OLLAMA_NUM_CTX = int(os.getenv("OLLAMA_NUM_CTX", "10240"))
 
-VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://localhost:8000/v1").rstrip("/")
+VLLM_BASE_URL = os.getenv("VLLM_BASE_URL", "http://localhost:8001/v1").rstrip("/")
 VLLM_API_KEY = os.getenv("VLLM_API_KEY", "EMPTY")
 MAX_CONCURRENCY = int(os.getenv("MAX_CONCURRENCY", "16"))
 
@@ -63,9 +63,9 @@ OUTPUT_DIR = Path(__file__).resolve().parent.parent / "output"
 # 3-Model DGX Benchmarking Presets (short slug -> Hugging Face model id + extra_body)
 MODEL_PRESETS: dict[str, dict[str, Any]] = {
     "llama-3.3-70b": {
-        "model_id": "RedHatAI/Llama-3.3-70B-Instruct-FP8-dynamic",
+        "model_id": "nvidia/Llama-3.3-70B-Instruct-NVFP4",
         "extra_body": {},
-        "description": "Standard dense Transformer (FP8 dynamic), no thinking params.",
+        "description": "Standard dense Transformer (4-bit NVFP4, native Blackwell B200), no thinking params.",
     },
     "gpt-oss-120b": {
         "model_id": "openai/gpt-oss-120b",
@@ -1255,9 +1255,11 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--max-concurrency",
+        "--batch-size",
+        dest="max_concurrency",
         type=int,
         default=None,
-        help=f"Max concurrent async calls (default: {MAX_CONCURRENCY} for vLLM, 1 for Ollama).",
+        help=f"Max concurrent async calls / batch size (default: {MAX_CONCURRENCY} for vLLM, 1 for Ollama).",
     )
     parser.add_argument(
         "--max-gleanings",
