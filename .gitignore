@@ -5,3 +5,9 @@ __pycache__/
 .venv/
 Practice/LeetCode
 PotentialImprovements.md
+.env
+.agents/workflows/jupyter-dgx.md
+data/
+output/dry_run/
+output/qwen3.5-4b-text/
+output/comparison/
