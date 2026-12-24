@@ -306,10 +306,20 @@ def load_behind_the_tech_podcasts(
         extracted_files: list[Path] = []
         with zipfile.ZipFile(io.BytesIO(repo_zip_bytes)) as zf:
             names = zf.namelist()
-            # Prefer files inside `kevin_scott_podcasts`
+            # Prefer Kevin Scott podcast input text archive (supports current & legacy repo layouts)
             podcast_entries = [
-                n for n in names if "kevin_scott_podcasts" in n.lower() and not n.endswith("/")
+                n
+                for n in names
+                if (
+                    "kevin_scott_podcasts" in n.lower()
+                    or ("kevin scott" in n.lower() and "input text" in n.lower())
+                )
+                and not n.endswith("/")
             ]
+            if not podcast_entries:
+                podcast_entries = [
+                    n for n in names if "kevin scott" in n.lower() and n.lower().endswith((".zip", ".tar", ".tar.gz", ".tgz"))
+                ]
             if not podcast_entries:
                 raise RuntimeError(
                     "Could not find 'kevin_scott_podcasts' inside the downloaded archive. "
